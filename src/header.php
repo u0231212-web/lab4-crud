@@ -1,0 +1,65 @@
+<?php
+/** @var string $title */
+if (!function_exists('h')) {
+    function h(?string $val): string
+    {
+        return htmlspecialchars((string)$val, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+}
+
+if (!function_exists('take_flash')) {
+    function take_flash(): array
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $messages = $_SESSION['_flash'] ?? [];
+        unset($_SESSION['_flash']);
+        return is_array($messages) ? $messages : [];
+    }
+}
+
+$title = $title ?? 'Розділ';
+?>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= h($title) ?> — Premier League CRUD</title>
+  <style>
+    body{font-family:Calibri,"Segoe UI",Arial,sans-serif;margin:0;color:#1a1a1a;background:#fff}
+    header{background:#002D5D;color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+    header a{color:#fff;text-decoration:none;font-weight:700}
+    header a:hover{text-decoration:underline}
+    main{max-width:980px;margin:24px auto;padding:0 20px}
+    h1{color:#002D5D;border-left:5px solid #A59FCE;padding-left:12px;font-size:24px}
+    table{width:100%;border-collapse:collapse;margin:14px 0}
+    th,td{border:1px solid #D1D2D4;padding:8px 10px;text-align:left}
+    th{background:#002D5D;color:#fff}
+    tr:nth-child(even) td{background:#F4F5FA}
+    .btn{display:inline-block;background:#004F8F;color:#fff;border:0;border-radius:6px;padding:7px 14px;
+         text-decoration:none;cursor:pointer;font-size:15px}
+    .btn.danger{background:#B3261E}.btn.light{background:#F4F5FA;color:#002D5D;border:1px solid #D1D2D4}
+    label{display:block;margin:12px 0 4px;font-weight:700;color:#002D5D}
+    input,select{padding:8px;width:100%;max-width:420px;border:1px solid #939597;border-radius:6px;font-size:15px}
+    .flash{padding:10px 14px;border-radius:6px;margin:12px 0}
+    .flash.ok{background:#DDEFE3;color:#1E7A44}.flash.err{background:#FBE3E1;color:#8C1D18}
+    .err-text{color:#B3261E;font-size:14px}
+    form.inline{display:inline}
+    .pager a{margin-right:8px}
+  </style>
+</head>
+<body>
+<header>
+  <a href="/teams/">Команди</a>
+  <a href="/Stadium/">Стадіони</a>
+  <a href="/Season/">Сезони</a>
+  <a href="/Player/">Гравці</a>
+  <a href="/Match/">Матчі</a>
+  <a href="/Match_event/">Події матчу</a>
+</header>
+<main>
+<?php foreach (take_flash() as $f): ?>
+  <div class="flash <?= ($f['type'] ?? '') === 'ok' ? 'ok' : 'err' ?>"><?= h($f['text'] ?? '') ?></div>
+<?php endforeach; ?>

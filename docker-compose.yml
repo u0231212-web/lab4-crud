@@ -1,0 +1,34 @@
+# Лабораторна робота № 4. CRUD-система: PHP (PDO) + MySQL в Docker
+# Запуск:  cp .env.example .env  &&  docker compose up -d --build
+# Сайт:    http://localhost:8080/students/
+services:
+  db:
+    image: mysql:8.4
+    container_name: crud_db
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d   # схема і дані виконуються при першому запуску
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    container_name: crud_web
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy   # чекаємо, поки MySQL буде готовий
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html       # код сайту (змінюється без перезбирання)
+      - ./src:/var/www/src           # спільний код ПОЗА публічною папкою
+
+volumes:
+  db_data:
